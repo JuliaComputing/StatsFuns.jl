@@ -30,20 +30,8 @@ for l in ("", "log"), compl in (false, true)
     end
 end
 
-# Rmath implementations
-function binominvcdf(n::Real, p::Real, q::Real)
-    T = float(Base.promote_typeof(n, p, q))
-    return convert(T, Rmath.qbinom(q, n, p, true, false))
-end
-function binominvccdf(n::Real, p::Real, q::Real)
-    T = float(Base.promote_typeof(n, p, q))
-    return convert(T, Rmath.qbinom(q, n, p, false, false))
-end
-function binominvlogcdf(n::Real, p::Real, lq::Real)
-    T = float(Base.promote_typeof(n, p, lq))
-    return convert(T, Rmath.qbinom(lq, n, p, true, true))
-end
-function binominvlogccdf(n::Real, p::Real, lq::Real)
-    T = float(Base.promote_typeof(n, p, lq))
-    return convert(T, Rmath.qbinom(lq, n, p, false, true))
-end
+# Not available without Rmath
+binominvcdf(n::Real, p::Real, q::Real) = throw(UnavailableFunctionError(:binominvcdf))
+binominvccdf(n::Real, p::Real, q::Real) = throw(UnavailableFunctionError(:binominvccdf))
+binominvlogcdf(n::Real, p::Real, lq::Real) = throw(UnavailableFunctionError(:binominvlogcdf))
+binominvlogccdf(n::Real, p::Real, lq::Real) = throw(UnavailableFunctionError(:binominvlogccdf))

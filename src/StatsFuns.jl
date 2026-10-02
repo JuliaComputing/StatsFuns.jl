@@ -2,7 +2,6 @@ module StatsFuns
 
 using Base: Math.@horner
 using Reexport: @reexport
-using Rmath: Rmath
 using SpecialFunctions: beta_inc, beta_inc_inv, digamma,
     erfc, erfcinv, erfcx, gamma_inc, gamma_inc_inv, logabsbinomial, logbeta, loggamma
 
@@ -266,6 +265,7 @@ export
 ## source files
 include("misc.jl")
 include("tvpack.jl")
+include("unavailable.jl")
 
 include("distrs/beta.jl")
 include("distrs/binom.jl")

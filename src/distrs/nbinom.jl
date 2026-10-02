@@ -66,22 +66,10 @@ function nbinomlogccdf(r::Real, p::Real, k::Real)
     end
 end
 
-# Rmath implementations
+# Not available without Rmath
 # TODO: implement https://arxiv.org/abs/2001.03953
 # for inverting the incomplete beta function wrt the 2nd argument.
-function nbinominvcdf(r::Real, p::Real, q::Real)
-    T = float(Base.promote_typeof(r, p, q))
-    return convert(T, Rmath.qnbinom(q, r, p, true, false))
-end
-function nbinominvccdf(r::Real, p::Real, q::Real)
-    T = float(Base.promote_typeof(r, p, q))
-    return convert(T, Rmath.qnbinom(q, r, p, false, false))
-end
-function nbinominvlogcdf(r::Real, p::Real, lq::Real)
-    T = float(Base.promote_typeof(r, p, lq))
-    return convert(T, Rmath.qnbinom(lq, r, p, true, true))
-end
-function nbinominvlogccdf(r::Real, p::Real, lq::Real)
-    T = float(Base.promote_typeof(r, p, lq))
-    return convert(T, Rmath.qnbinom(lq, r, p, false, true))
-end
+nbinominvcdf(r::Real, p::Real, q::Real) = throw(UnavailableFunctionError(:nbinominvcdf))
+nbinominvccdf(r::Real, p::Real, q::Real) = throw(UnavailableFunctionError(:nbinominvccdf))
+nbinominvlogcdf(r::Real, p::Real, lq::Real) = throw(UnavailableFunctionError(:nbinominvlogcdf))
+nbinominvlogccdf(r::Real, p::Real, lq::Real) = throw(UnavailableFunctionError(:nbinominvlogccdf))

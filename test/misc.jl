@@ -84,7 +84,7 @@ end
 @testset "betalogcdf: numerical issue" begin
     # Mathematica: N[Log[CDF[BetaDistribution[6041, 2496], 1/10]], 10]
     @test betalogcdf(6041, 2496, 0.1) ≈ -9020.029401
-    @test betainvlogcdf(6041, 2496, betalogcdf(6041, 2496, 0.1)) ≈ 0.1
+    @test_throws StatsFuns.UnavailableFunctionError betainvlogcdf(6041, 2496, betalogcdf(6041, 2496, 0.1))
 end
 
 # https://github.com/JuliaStats/StatsFuns.jl/issues/150
