@@ -94,12 +94,6 @@ end
 betainvcdf(α::Real, β::Real, p::Real) = first(_beta_inc_inv(α, β, p))
 betainvccdf(α::Real, β::Real, p::Real) = last(_beta_inc_inv(β, α, p))
 
-# Rmath implementations
-function betainvlogcdf(α::Real, β::Real, lq::Real)
-    T = float(Base.promote_typeof(α, β, lq))
-    return convert(T, Rmath.qbeta(lq, α, β, true, true))
-end
-function betainvlogccdf(α::Real, β::Real, lq::Real)
-    T = float(Base.promote_typeof(α, β, lq))
-    return convert(T, Rmath.qbeta(lq, α, β, false, true))
-end
+# Not available without Rmath
+betainvlogcdf(α::Real, β::Real, lq::Real) = throw(UnavailableFunctionError(:betainvlogcdf))
+betainvlogccdf(α::Real, β::Real, lq::Real) = throw(UnavailableFunctionError(:betainvlogccdf))

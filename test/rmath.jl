@@ -441,27 +441,6 @@ end
             ((1, 2), ((0 // 1):(1 // 5):(5 // 1))),
         ]
     )
-
-    # Note: Convergence fails in srdist with cdf values below 0.16 with df = 10, k = 5.
-    # Reduced df or k allows convergence. This test documents this behavior.
-    x = 0.15
-    q = srdistcdf(10, 5, 0.15)
-    rx = srdistinvcdf(10, 5, q)
-    rtol = 100eps(1.0)
-    @test_broken x ≈ rx atol = rtol rtol = rtol nans = true
-
-    # `nranges=1` must be passed to Rmath.ptukey/qtukey; without it the Bool
-    # flags shift into the `nranges` slot and CDF↔CCDF invert.
-    @testset "srdist boundary behaviour" begin
-        @test iszero(srdistcdf(2.0, 2.0, 0.0))
-        @test isone(srdistccdf(2.0, 2.0, 0.0))
-        @test srdistlogcdf(2.0, 2.0, 0.0) == -Inf
-        @test iszero(srdistlogccdf(2.0, 2.0, 0.0))
-        @test isone(srdistcdf(2.0, 2.0, Inf))
-        @test iszero(srdistccdf(2.0, 2.0, Inf))
-        @test iszero(srdistlogcdf(2.0, 2.0, Inf))
-        @test srdistlogccdf(2.0, 2.0, Inf) == -Inf
-    end
 end
 
 @testitem "RMath wilcox" setup = [Utils] tags = [:rmath] begin

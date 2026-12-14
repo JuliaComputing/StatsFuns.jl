@@ -1,45 +1,15 @@
 # functions related to noncentral F distribution
 
-# Rmath implementations
-function nfdistpdf(k1::Real, k2::Real, λ::Real, x::Real)
-    T = float(Base.promote_typeof(k1, k2, λ, x))
-    return convert(T, Rmath.dnf(x, k1, k2, λ, false))
-end
-function nfdistlogpdf(k1::Real, k2::Real, λ::Real, x::Real)
-    T = float(Base.promote_typeof(k1, k2, λ, x))
-    return convert(T, Rmath.dnf(x, k1, k2, λ, true))
-end
+# Not available without Rmath
+nfdistpdf(k1::Real, k2::Real, λ::Real, x::Real) = throw(UnavailableFunctionError(:nfdistpdf))
+nfdistlogpdf(k1::Real, k2::Real, λ::Real, x::Real) = throw(UnavailableFunctionError(:nfdistlogpdf))
 
-function nfdistcdf(k1::Real, k2::Real, λ::Real, x::Real)
-    T = float(Base.promote_typeof(k1, k2, λ, x))
-    return convert(T, Rmath.pnf(x, k1, k2, λ, true, false))
-end
-function nfdistccdf(k1::Real, k2::Real, λ::Real, x::Real)
-    T = float(Base.promote_typeof(k1, k2, λ, x))
-    return convert(T, Rmath.pnf(x, k1, k2, λ, false, false))
-end
-function nfdistlogcdf(k1::Real, k2::Real, λ::Real, x::Real)
-    T = float(Base.promote_typeof(k1, k2, λ, x))
-    return convert(T, Rmath.pnf(x, k1, k2, λ, true, true))
-end
-function nfdistlogccdf(k1::Real, k2::Real, λ::Real, x::Real)
-    T = float(Base.promote_typeof(k1, k2, λ, x))
-    return convert(T, Rmath.pnf(x, k1, k2, λ, false, true))
-end
+nfdistcdf(k1::Real, k2::Real, λ::Real, x::Real) = throw(UnavailableFunctionError(:nfdistcdf))
+nfdistccdf(k1::Real, k2::Real, λ::Real, x::Real) = throw(UnavailableFunctionError(:nfdistccdf))
+nfdistlogcdf(k1::Real, k2::Real, λ::Real, x::Real) = throw(UnavailableFunctionError(:nfdistlogcdf))
+nfdistlogccdf(k1::Real, k2::Real, λ::Real, x::Real) = throw(UnavailableFunctionError(:nfdistlogccdf))
 
-function nfdistinvcdf(k1::Real, k2::Real, λ::Real, q::Real)
-    T = float(Base.promote_typeof(k1, k2, λ, q))
-    return convert(T, Rmath.qnf(q, k1, k2, λ, true, false))
-end
-function nfdistinvccdf(k1::Real, k2::Real, λ::Real, q::Real)
-    T = float(Base.promote_typeof(k1, k2, λ, q))
-    return convert(T, Rmath.qnf(q, k1, k2, λ, false, false))
-end
-function nfdistinvlogcdf(k1::Real, k2::Real, λ::Real, lq::Real)
-    T = float(Base.promote_typeof(k1, k2, λ, lq))
-    return convert(T, Rmath.qnf(lq, k1, k2, λ, true, true))
-end
-function nfdistinvlogccdf(k1::Real, k2::Real, λ::Real, lq::Real)
-    T = float(Base.promote_typeof(k1, k2, λ, lq))
-    return convert(T, Rmath.qnf(lq, k1, k2, λ, false, true))
-end
+nfdistinvcdf(k1::Real, k2::Real, λ::Real, q::Real) = throw(UnavailableFunctionError(:nfdistinvcdf))
+nfdistinvccdf(k1::Real, k2::Real, λ::Real, q::Real) = throw(UnavailableFunctionError(:nfdistinvccdf))
+nfdistinvlogcdf(k1::Real, k2::Real, λ::Real, lq::Real) = throw(UnavailableFunctionError(:nfdistinvlogcdf))
+nfdistinvlogccdf(k1::Real, k2::Real, λ::Real, lq::Real) = throw(UnavailableFunctionError(:nfdistinvlogccdf))

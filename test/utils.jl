@@ -18,6 +18,101 @@
     _default_rtol(::Type{Float32}) = eps(Float32)^(3 // 4) # ~6.4e-6
     _default_rtol(::Type{Float16}) = eps(Float16)^(2 // 3) # ~9.9e-3
 
+    # Functions that throw an `UnavailableFunctionError`, because upstream StatsFuns
+    # implements them through Rmath
+    const UNAVAILABLE_FUNCTIONS = (
+        :betainvlogccdf,
+        :betainvlogcdf,
+        :binominvccdf,
+        :binominvcdf,
+        :binominvlogccdf,
+        :binominvlogcdf,
+        :gammainvlogccdf,
+        :gammainvlogcdf,
+        :hyperccdf,
+        :hypercdf,
+        :hyperinvccdf,
+        :hyperinvcdf,
+        :hyperinvlogccdf,
+        :hyperinvlogcdf,
+        :hyperlogccdf,
+        :hyperlogcdf,
+        :hyperlogpdf,
+        :hyperpdf,
+        :nbetaccdf,
+        :nbetacdf,
+        :nbetainvccdf,
+        :nbetainvcdf,
+        :nbetainvlogccdf,
+        :nbetainvlogcdf,
+        :nbetalogccdf,
+        :nbetalogcdf,
+        :nbetalogpdf,
+        :nbetapdf,
+        :nbinominvccdf,
+        :nbinominvcdf,
+        :nbinominvlogccdf,
+        :nbinominvlogcdf,
+        :nchisqccdf,
+        :nchisqcdf,
+        :nchisqinvccdf,
+        :nchisqinvcdf,
+        :nchisqinvlogccdf,
+        :nchisqinvlogcdf,
+        :nchisqlogccdf,
+        :nchisqlogcdf,
+        :nchisqlogpdf,
+        :nchisqpdf,
+        :nfdistccdf,
+        :nfdistcdf,
+        :nfdistinvccdf,
+        :nfdistinvcdf,
+        :nfdistinvlogccdf,
+        :nfdistinvlogcdf,
+        :nfdistlogccdf,
+        :nfdistlogcdf,
+        :nfdistlogpdf,
+        :nfdistpdf,
+        :ntdistccdf,
+        :ntdistcdf,
+        :ntdistinvccdf,
+        :ntdistinvcdf,
+        :ntdistinvlogccdf,
+        :ntdistinvlogcdf,
+        :ntdistlogccdf,
+        :ntdistlogcdf,
+        :ntdistlogpdf,
+        :ntdistpdf,
+        :poisinvccdf,
+        :poisinvcdf,
+        :poisinvlogccdf,
+        :poisinvlogcdf,
+        :srdistccdf,
+        :srdistcdf,
+        :srdistinvccdf,
+        :srdistinvcdf,
+        :srdistinvlogccdf,
+        :srdistinvlogcdf,
+        :srdistlogccdf,
+        :srdistlogcdf,
+    )
+
+    # Functions implemented in pure Julia on top of one of `UNAVAILABLE_FUNCTIONS`, as
+    # `name => (arguments, unavailable function the call reaches)`
+    const INDIRECTLY_UNAVAILABLE_FUNCTIONS = (
+        :chisqinvlogccdf => ((2, log(0.5)), :gammainvlogccdf),
+        :chisqinvlogcdf => ((2, log(0.5)), :gammainvlogcdf),
+        :fdistinvlogccdf => ((2, 3, log(0.5)), :betainvlogccdf),
+        :fdistinvlogcdf => ((2, 3, log(0.5)), :betainvlogcdf),
+        :tdistinvlogccdf => ((2, log(0.25)), :betainvlogccdf),
+        :tdistinvlogcdf => ((2, log(0.25)), :betainvlogccdf),
+    )
+
+    function is_available(f)
+        name = nameof(f)
+        return !(name in UNAVAILABLE_FUNCTIONS) && !(name in first.(INDIRECTLY_UNAVAILABLE_FUNCTIONS))
+    end
+
     function check_rmath(statsfun, rmathfun, params, a, isprob, rtol)
         v = @inferred(statsfun(params..., a))
         rv = @inferred(rmathfun(a, params...))
@@ -55,22 +150,26 @@
             rmath_pdf = let f = getproperty(Rmath, Symbol(:d, rbasename))
                 (a, params...) -> f(a, params..., false)
             end
-            @testset "pdf with x=$x" for x in X
-                check_rmath(
-                    stats_pdf, rmath_pdf,
-                    params, x, true, rtol
-                )
+            if is_available(stats_pdf)
+                @testset "pdf with x=$x" for x in X
+                    check_rmath(
+                        stats_pdf, rmath_pdf,
+                        params, x, true, rtol
+                    )
+                end
             end
 
             stats_logpdf = getproperty(StatsFuns, Symbol(basename, :logpdf))
             rmath_logpdf = let f = getproperty(Rmath, Symbol(:d, rbasename))
                 (a, params...) -> f(a, params..., true)
             end
-            @testset "logpdf with x=$x" for x in X
-                check_rmath(
-                    stats_logpdf, rmath_logpdf,
-                    params, x, false, rtol
-                )
+            if is_available(stats_logpdf)
+                @testset "logpdf with x=$x" for x in X
+                    check_rmath(
+                        stats_logpdf, rmath_logpdf,
+                        params, x, false, rtol
+                    )
+                end
             end
         end
 
@@ -79,32 +178,40 @@
             rmath_cdf = let f = getproperty(Rmath, Symbol(:p, rbasename)), extra = extra_rmath_args
                 (a, params...) -> f(a, params..., extra..., true, false)
             end
-            @testset "cdf with x=$x" for x in X
-                check_rmath(stats_cdf, rmath_cdf, params, x, true, rtol)
+            if is_available(stats_cdf)
+                @testset "cdf with x=$x" for x in X
+                    check_rmath(stats_cdf, rmath_cdf, params, x, true, rtol)
+                end
             end
 
             stats_ccdf = getproperty(StatsFuns, Symbol(basename, :ccdf))
             rmath_ccdf = let f = getproperty(Rmath, Symbol(:p, rbasename)), extra = extra_rmath_args
                 (a, params...) -> f(a, params..., extra..., false, false)
             end
-            @testset "ccdf with x=$x" for x in X
-                check_rmath(stats_ccdf, rmath_ccdf, params, x, true, rtol)
+            if is_available(stats_ccdf)
+                @testset "ccdf with x=$x" for x in X
+                    check_rmath(stats_ccdf, rmath_ccdf, params, x, true, rtol)
+                end
             end
 
             stats_logcdf = getproperty(StatsFuns, Symbol(basename, :logcdf))
             rmath_logcdf = let f = getproperty(Rmath, Symbol(:p, rbasename)), extra = extra_rmath_args
                 (a, params...) -> f(a, params..., extra..., true, true)
             end
-            @testset "logcdf with x=$x" for x in X
-                check_rmath(stats_logcdf, rmath_logcdf, params, x, false, rtol)
+            if is_available(stats_logcdf)
+                @testset "logcdf with x=$x" for x in X
+                    check_rmath(stats_logcdf, rmath_logcdf, params, x, false, rtol)
+                end
             end
 
             stats_logccdf = getproperty(StatsFuns, Symbol(basename, :logccdf))
             rmath_logccdf = let f = getproperty(Rmath, Symbol(:p, rbasename)), extra = extra_rmath_args
                 (a, params...) -> f(a, params..., extra..., false, true)
             end
-            @testset "logccdf with x=$x" for x in X
-                check_rmath(stats_logccdf, rmath_logccdf, params, x, false, rtol)
+            if is_available(stats_logccdf)
+                @testset "logccdf with x=$x" for x in X
+                    check_rmath(stats_logccdf, rmath_logccdf, params, x, false, rtol)
+                end
             end
 
             #=
@@ -128,8 +235,10 @@
                     (a, params...) -> f(a, params..., extra..., true, false)
                 end
                 p = rmath_cdf.(X, params...)
-                @testset "invcdf with q=$_p" for _p in p
-                    check_rmath(stats_invcdf, rmath_invcdf, params, _p, false, rtol)
+                if is_available(stats_invcdf)
+                    @testset "invcdf with q=$_p" for _p in p
+                        check_rmath(stats_invcdf, rmath_invcdf, params, _p, false, rtol)
+                    end
                 end
 
                 stats_invccdf = getproperty(StatsFuns, Symbol(basename, :invccdf))
@@ -137,8 +246,10 @@
                     (a, params...) -> f(a, params..., extra..., false, false)
                 end
                 cp = rmath_ccdf.(X, params...)
-                @testset "invccdf with q=$_p" for _p in cp
-                    check_rmath(stats_invccdf, rmath_invccdf, params, _p, false, rtol)
+                if is_available(stats_invccdf)
+                    @testset "invccdf with q=$_p" for _p in cp
+                        check_rmath(stats_invccdf, rmath_invccdf, params, _p, false, rtol)
+                    end
                 end
 
                 stats_invlogcdf = getproperty(StatsFuns, Symbol(basename, :invlogcdf))
@@ -146,8 +257,10 @@
                     (a, params...) -> f(a, params..., extra..., true, true)
                 end
                 lp = rmath_logcdf.(X, params...)
-                @testset "invlogcdf with log(q)=$_p" for _p in lp
-                    check_rmath(stats_invlogcdf, rmath_invlogcdf, params, _p, false, rtol)
+                if is_available(stats_invlogcdf)
+                    @testset "invlogcdf with log(q)=$_p" for _p in lp
+                        check_rmath(stats_invlogcdf, rmath_invlogcdf, params, _p, false, rtol)
+                    end
                 end
 
                 stats_invlogccdf = getproperty(StatsFuns, Symbol(basename, :invlogccdf))
@@ -155,8 +268,10 @@
                     (a, params...) -> f(a, params..., extra..., false, true)
                 end
                 lcp = rmath_logccdf.(X, params...)
-                @testset "invlogccdf with log(q)=$_p" for _p in lcp
-                    check_rmath(stats_invlogccdf, rmath_invlogccdf, params, _p, false, rtol)
+                if is_available(stats_invlogccdf)
+                    @testset "invlogccdf with log(q)=$_p" for _p in lcp
+                        check_rmath(stats_invlogccdf, rmath_invlogccdf, params, _p, false, rtol)
+                    end
                 end
             end
         end

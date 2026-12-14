@@ -95,12 +95,6 @@ function gammainvccdf(k::Real, θ::Real, p::Real)
     return _θ * gamma_inc_inv(_k, 1 - _p, _p)
 end
 
-# Rmath implementations
-function gammainvlogcdf(k::Real, θ::Real, lq::Real)
-    T = float(Base.promote_typeof(k, θ, lq))
-    return convert(T, Rmath.qgamma(lq, k, θ, true, true))
-end
-function gammainvlogccdf(k::Real, θ::Real, lq::Real)
-    T = float(Base.promote_typeof(k, θ, lq))
-    return convert(T, Rmath.qgamma(lq, k, θ, false, true))
-end
+# Not available without Rmath
+gammainvlogcdf(k::Real, θ::Real, lq::Real) = throw(UnavailableFunctionError(:gammainvlogcdf))
+gammainvlogccdf(k::Real, θ::Real, lq::Real) = throw(UnavailableFunctionError(:gammainvlogccdf))
